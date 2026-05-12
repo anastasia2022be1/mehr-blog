@@ -46,16 +46,16 @@ app.use("/api/posts", postRoutes)
 // Swagger docs
 swaggerDocs(app);
 
+// Serve SPA routes for any non-API requests.
+app.get(/^\/(?!api).*/, (req, res) => {
+    res.sendFile(path.join(__dirname, 'build', 'index.html'));
+});
+
 // Middleware for handling non-existent routes
 app.use(notFound);
 
 // Middleware for error handling
 app.use(errorMiddleware);
-
-// Route handler for any non-API requests,
-app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, 'build', 'index.html'));
-});
 
 const port = process.env.PORT || 5000;
 
