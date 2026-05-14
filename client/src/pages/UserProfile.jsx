@@ -32,6 +32,9 @@ const UserProfile = () => {
 
   const assets = import.meta.env.VITE_APP_ASSETS_URL;
   const app_base_url = import.meta.env.VITE_APP_BASE_URL;
+  const avatarSrc = typeof avatar === "string" && avatar.startsWith("http")
+    ? avatar
+    : `${assets}/uploads/${avatar}`;
 
   /**
    * Redirect to login page if user is not authenticated
@@ -146,7 +149,7 @@ const UserProfile = () => {
           {/* Avatar and change button */}
           <div className="avatar__wrapper">
             <div className="profile__avatar">
-              <img src={`${assets}/uploads/${avatar}`} alt="User avatar" />
+              <img src={avatarSrc} alt="User avatar" />
             </div>
 
             <form className="avatar__form">

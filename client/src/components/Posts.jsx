@@ -11,6 +11,7 @@ import Loader from "./Loader.jsx";
 const Posts = () => {
   const [posts, setPosts] = useState([]);           // All fetched posts
   const [isLoading, setIsLoading] = useState(true); // Loading indicator
+  const [error, setError] = useState("");
   const [currentPage, setCurrentPage] = useState(1); // Active pagination page
   const POSTS_PER_PAGE = 6;                         // Number of posts per page
 
@@ -22,14 +23,16 @@ const Posts = () => {
   useEffect(() => {
     const fetchPosts = async () => {
       setIsLoading(true);
+      setError("");
       try {
         const response = await fetch(`${app_base_url}/posts`);
         if (!response.ok) {
-          throw new Error(`Error: ${response.statusText}`);
+          throw new Error("Could not load posts. Please try again later.");
         }
         const data = await response.json();
         setPosts(data);
       } catch (err) {
+        setError(err.message);
         console.error(err.message);
       } finally {
         setIsLoading(false);
@@ -144,6 +147,8 @@ const Posts = () => {
             </button>
           </div>
         </>
+      ) : error ? (
+        <h2 className="center">{error}</h2>
       ) : (
         <h2 className="center">No posts found</h2>
       )}

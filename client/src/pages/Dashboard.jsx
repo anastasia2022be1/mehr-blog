@@ -73,12 +73,17 @@ const Dashboard = () => {
     <section className="dashboard">
       {posts.length ? (
         <div className="container dashboard__container">
-          {posts.map((post) => (
+          {posts.map((post) => {
+            const thumbnailSrc = post.thumbnail?.startsWith('http')
+              ? post.thumbnail
+              : `${assets}/uploads/${post.thumbnail}`;
+
+            return (
             <article key={post._id} className="dashboard__post">
               <div className="dashboard__post-info">
                 <div className="dashboard__post-thumbnail">
                   <img
-                    src={`${assets}/uploads/${post.thumbnail}`}
+                    src={thumbnailSrc}
                     alt={`${post.title} thumbnail`}
                   />
                 </div>
@@ -95,7 +100,8 @@ const Dashboard = () => {
                 <DeletePost postId={post._id} />
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <h2 className="center">You have no posts yet</h2>

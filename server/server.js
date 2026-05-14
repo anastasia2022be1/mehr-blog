@@ -52,6 +52,14 @@ app.use(cors({
 app.use(fileUpload());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+app.get('/api/health', (req, res) => {
+    res.status(200).json({
+        status: 'ok',
+        mongo: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+        timestamp: new Date().toISOString(),
+    });
+});
+
 app.use("/api/users", userRoutes)
 app.use("/api/posts", postRoutes)
 

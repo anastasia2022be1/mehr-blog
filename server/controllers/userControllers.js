@@ -10,6 +10,7 @@ import { dirname } from "path";
 import HttpError from "../models/errorModel.js";
 import User from "../models/userModel.js";
 import Post from "../models/postModel.js";
+import { uploadImage } from "../utils/cloudinary.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -233,8 +234,8 @@ export const changeAvatar = async (req, res, next) => {
       return next(new HttpError("User not found", 404)); // Возвращаем ошибку, если пользователь не найден
     }
 
-    // Delete old avatar if exists
-    if (user.avatar) {
+    // Delete old local avatar if exists
+    if (user.avatar && !user.avatar.startsWith("http")) {
       fs.unlink(path.join(__dirname, "..", "uploads", user.avatar), (err) => {
         if (err) {
           return next(new HttpError("Failed to delete old avatar", 500));
@@ -251,37 +252,30 @@ export const changeAvatar = async (req, res, next) => {
       );
     }
 
-    // Generate unique filename
-    let fileName = avatar.name;
-    let splittedFileName = fileName.split(".");
-    let newFileName =
-      splittedFileName[0] +
-      uuidv4() +
-      "." +
-      splittedFileName[splittedFileName.length - 1];
+    let avatarPath = await uploadImage(avatar, "mehr-blog/avatars");
 
-    // Move file to uploads
-    avatar.mv(
-      path.join(__dirname, "..", "uploads", newFileName),
-      async (err) => {
-        if (err) {
-          return next(new HttpError("Failed to upload avatar", 500));
-        }
+    if (!avatarPath) {
+      const fileName = avatar.name;
+      const splittedFileName = fileName.split(".");
+      avatarPath =
+        splittedFileName[0] +
+        uuidv4() +
+        "." +
+        splittedFileName[splittedFileName.length - 1];
+      await avatar.mv(path.join(__dirname, "..", "uploads", avatarPath));
+    }
 
-        // Update user with new avatar
-        const updatedAvatar = await User.findByIdAndUpdate(
-          req.user.id,
-          { avatar: newFileName },
-          { new: true }
-        );
-
-        if (!updatedAvatar) {
-          return next(new HttpError("Avatar couldn't be updated", 422));
-        }
-
-        res.status(200).json(updatedAvatar);
-      }
+    const updatedAvatar = await User.findByIdAndUpdate(
+      req.user.id,
+      { avatar: avatarPath },
+      { new: true }
     );
+
+    if (!updatedAvatar) {
+      return next(new HttpError("Avatar couldn't be updated", 422));
+    }
+
+    res.status(200).json(updatedAvatar);
   } catch (error) {
     return next(new HttpError(error.message, 500));
   }

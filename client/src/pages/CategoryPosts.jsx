@@ -16,6 +16,7 @@ const POSTS_PER_PAGE = 6;
 const CategoryPosts = () => {
   const [posts, setPosts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
   const { category } = useParams();
@@ -27,13 +28,15 @@ const CategoryPosts = () => {
   useEffect(() => {
     const fetchPosts = async () => {
       setIsLoading(true);
+      setError('');
       try {
         const response = await fetch(`${app_base_url}/posts/categories/${category}`);
-        if (!response.ok) throw new Error(`Error: ${response.statusText}`);
+        if (!response.ok) throw new Error('Could not load posts. Please try again later.');
         const data = await response.json();
         setPosts(data);
         setCurrentPage(1); // Reset to page 1 on category change
       } catch (err) {
+        setError(err.message);
         console.error(err.message);
       } finally {
         setIsLoading(false);
@@ -78,6 +81,8 @@ const CategoryPosts = () => {
             />
           ))}
         </div>
+      ) : error ? (
+        <h2 className="center">{error}</h2>
       ) : (
         <h2 className="center">No posts found</h2>
       )}

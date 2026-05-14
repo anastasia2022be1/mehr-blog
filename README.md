@@ -91,6 +91,9 @@ The application will run on `http://localhost:5173` by default.
    MONGO_URI=<your-mongo-uri>
    JWT_SECRET_KEY=<your-secret-key>
    CORS_ORIGINS=https://mehr-blog-frontend.vercel.app
+   CLOUDINARY_CLOUD_NAME=<your-cloud-name>
+   CLOUDINARY_API_KEY=<your-api-key>
+   CLOUDINARY_API_SECRET=<your-api-secret>
    ```
 
 4. Start the server:

@@ -29,9 +29,10 @@ const Authors = () => {
   useEffect(() => {
     const getAuthors = async () => {
       setIsLoading(true);
+      setError(null);
       try {
         const response = await fetch(`${app_base_url}/users`);
-        if (!response.ok) throw new Error("Failed to fetch users");
+        if (!response.ok) throw new Error("Could not load authors. Please try again later.");
         const data = await response.json();
         setAuthors(data);
       } catch (error) {
@@ -118,15 +119,10 @@ const Authors = () => {
         </div>
       </div>
 
-      {/* Error message */}
-      {error && (
-        <p className="center" style={{ color: "red" }}>
-          {error}
-        </p>
-      )}
-
       {/* Render authors */}
-      {paginatedAuthors.length > 0 ? (
+      {error ? (
+        <h3 className="center">{error}</h3>
+      ) : paginatedAuthors.length > 0 ? (
         <div className="container authors__container">
           {paginatedAuthors.map(({ _id: id, avatar, name, posts }) => {
             const avatarSrc = avatar?.startsWith("http")

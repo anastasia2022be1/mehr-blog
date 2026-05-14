@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import HttpError from '../models/errorModel.js';
 import Post from '../models/postModel.js';
 import User from '../models/userModel.js';
+import { uploadImage } from '../utils/cloudinary.js';
 
 // Define __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -63,46 +64,37 @@ export const createPost = async (req, res, next) => {
             return next(new HttpError('Thumbnail too big. File should be less than 2MB', 422));
         }
 
-        // Generate unique filename
-        const fileName = thumbnail.name;
-        const fileExtension = fileName.split('.').pop();
-        const newFileName = `${uuidv4()}.${fileExtension}`;
+        let thumbnailPath = await uploadImage(thumbnail, 'mehr-blog/posts');
 
-        // Move file to uploads directory
-        const uploadPath = path.join(__dirname, '..', 'uploads', newFileName);
-        thumbnail.mv(uploadPath, async (err) => {
-            if (err) {
-                return next(new HttpError('Failed to upload thumbnail', 500));
-            }
+        if (!thumbnailPath) {
+            const fileName = thumbnail.name;
+            const fileExtension = fileName.split('.').pop();
+            thumbnailPath = `${uuidv4()}.${fileExtension}`;
+            const uploadPath = path.join(__dirname, '..', 'uploads', thumbnailPath);
+            await thumbnail.mv(uploadPath);
+        }
 
-            try {
-                // Create new post in database
-                const newPost = await Post.create({
-                    title,
-                    description,
-                    category,
-                    thumbnail: newFileName,
-                    creator: req.user.id,
-                });
+        const newPost = await Post.create({
+            title,
+            description,
+            category,
+            thumbnail: thumbnailPath,
+            creator: req.user.id,
+        });
 
-                if (!newPost) {
-                    return next(new HttpError('Could not create post', 422));
-                }
+        if (!newPost) {
+            return next(new HttpError('Could not create post', 422));
+        }
 
-                // Update user's post count
-                const currentUser = await User.findById(req.user.id);
-                if (currentUser) {
-                    currentUser.posts = (currentUser.posts || 0) + 1;
-                    await currentUser.save();
-                }
+        const currentUser = await User.findById(req.user.id);
+        if (currentUser) {
+            currentUser.posts = (currentUser.posts || 0) + 1;
+            await currentUser.save();
+        }
 
-                res.status(201).json({
-                    message: 'Post created successfully',
-                    post: newPost,
-                });
-            } catch (error) {
-                return next(new HttpError(error.message || 'Could not create post', 500));
-            }
+        res.status(201).json({
+            message: 'Post created successfully',
+            post: newPost,
         });
     } catch (error) {
         return next(new HttpError(error.message || 'Could not create post', 500));
@@ -298,11 +290,11 @@ export const updatePost = async (req, res, next) => {
 
         // Delete old image if exists
         const oldFilePath = path.join(__dirname, '..', 'uploads', oldPost.thumbnail);
-        if (fs.existsSync(oldFilePath)) {
+        if (!oldPost.thumbnail.startsWith('http') && fs.existsSync(oldFilePath)) {
             try {
                 await fs.promises.unlink(oldFilePath);
             } catch (err) {
-                console.error('Ошибка при удалении старого файла:', err);
+                console.error('Error deleting old thumbnail:', err);
             }
         }
 
@@ -313,17 +305,20 @@ export const updatePost = async (req, res, next) => {
             return next(new HttpError('Thumbnail size exceeds 2MB.', 400));
         }
 
-        const fileName = thumbnail.name;
-        const splittedFileName = fileName.split('.');
-        const newFileName = `${splittedFileName[0]}_${uuidv4()}.${splittedFileName.pop()}`;
+        let thumbnailPath = await uploadImage(thumbnail, 'mehr-blog/posts');
 
-        const newFilePath = path.join(__dirname, '..', 'uploads', newFileName);
-        await thumbnail.mv(newFilePath);
+        if (!thumbnailPath) {
+            const fileName = thumbnail.name;
+            const splittedFileName = fileName.split('.');
+            thumbnailPath = `${splittedFileName[0]}_${uuidv4()}.${splittedFileName.pop()}`;
+            const newFilePath = path.join(__dirname, '..', 'uploads', thumbnailPath);
+            await thumbnail.mv(newFilePath);
+        }
 
         // Update post in database
         const updatedPost = await Post.findByIdAndUpdate(
             postId,
-            { title, category, description, thumbnail: newFileName },
+            { title, category, description, thumbnail: thumbnailPath },
             { new: true }
         );
 
@@ -382,7 +377,7 @@ export const deletePost = async (req, res, next) => {
 
         // Delete the thumbnail file if it exists
         const fileName = post?.thumbnail;
-        if (fileName) {
+        if (fileName && !fileName.startsWith('http')) {
             try {
                 fs.unlink(path.join(__dirname, '..', 'uploads', fileName), (err) => {
                     if (err) {

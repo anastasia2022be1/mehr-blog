@@ -199,7 +199,7 @@ const EditPost = () => {
           {!thumbnail && postImage && (
             <div style={{ marginTop: "1rem" }}>
               <img
-                src={`${assets}/uploads/${postImage}`}
+                src={postImage?.startsWith("http") ? postImage : `${assets}/uploads/${postImage}`}
                 alt="Current Thumbnail"
                 style={{ maxWidth: "200px", borderRadius: "var(--radius-2)" }}
               />
