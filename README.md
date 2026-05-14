@@ -90,6 +90,7 @@ The application will run on `http://localhost:5173` by default.
    PORT=5000
    MONGO_URI=<your-mongo-uri>
    JWT_SECRET_KEY=<your-secret-key>
+   CORS_ORIGINS=https://mehr-blog-frontend.vercel.app
    ```
 
 4. Start the server:

@@ -14,6 +14,12 @@ import { swaggerDocs } from './swagger.js';
 
 dotenv.config();
 
+const allowedOrigins = [
+    'http://localhost:5173',
+    'https://mehr-blog-frontend.vercel.app',
+    ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map((origin) => origin.trim()) : []),
+];
+
 // Connection to MongoDB
 mongoose.connect(process.env.MONGO_URI)
     .then(() => console.log("Connected to MongoDB"))
@@ -31,7 +37,13 @@ app.use(express.static(path.join(__dirname, 'build')));
 
 // CORS
 app.use(cors({
-    origin: ['http://localhost:5173', 'https://mehr-blog-frontend.vercel.app'],
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+            return callback(null, true);
+        }
+
+        return callback(new Error('Not allowed by CORS'));
+    },
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
