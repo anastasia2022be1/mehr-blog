@@ -29,10 +29,17 @@ const categories = [
 ];
 
 const generateUsers = async (count = 15) => {
-  const users = [];
+  const users = [
+    new User({
+      name: 'Anastasiia Demo',
+      email: 'demo@mehr-blog.com',
+      password: await bcrypt.hash('123456', 10),
+      avatar: getRandomAvatar(),
+    }),
+  ];
   const password = await bcrypt.hash('123456', 10);
 
-  for (let i = 0; i < count; i++) {
+  for (let i = 1; i < count; i++) {
     users.push(new User({
       name: faker.person.fullName(),
       email: faker.internet.email().toLowerCase(),
