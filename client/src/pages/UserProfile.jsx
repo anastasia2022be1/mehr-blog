@@ -11,7 +11,7 @@
 import { useEffect, useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEdit, FaCheck } from "react-icons/fa";
-import { UserContext } from "../context/userContext.jsx";
+import { UserContext } from "../context/userContextCore.js";
 
 const UserProfile = () => {
   // State for form data and feedback
@@ -28,6 +28,7 @@ const UserProfile = () => {
   const navigate = useNavigate();
   const { currentUser } = useContext(UserContext);
   const token = currentUser?.token;
+  const currentUserId = currentUser?.id;
 
   const assets = import.meta.env.VITE_APP_ASSETS_URL;
   const app_base_url = import.meta.env.VITE_APP_BASE_URL;
@@ -46,8 +47,10 @@ const UserProfile = () => {
    */
   useEffect(() => {
     const getUser = async () => {
+      if (!currentUserId || !token) return;
+
       try {
-        const response = await fetch(`${app_base_url}/users/${currentUser.id}`, {
+        const response = await fetch(`${app_base_url}/users/${currentUserId}`, {
           method: "GET",
           headers: { Authorization: `Bearer ${token}` },
           credentials: "include",
@@ -65,7 +68,7 @@ const UserProfile = () => {
     };
 
     getUser();
-  }, []);
+  }, [app_base_url, currentUserId, token]);
 
   /**
    * Handle avatar file upload and update it via API
@@ -125,7 +128,7 @@ const UserProfile = () => {
       setMessage("User data updated successfully!");
 
       // Logout user after password change
-      if (response.status === 200) {
+      if (newPassword) {
         navigate("/logout");
       }
     } catch (error) {
@@ -137,7 +140,7 @@ const UserProfile = () => {
   return (
     <section className="profile" style={{ flex: 1 }}>
       <div className="container profile__container">
-        <Link to={`/myposts/${currentUser.id}`} className="btn">My posts</Link>
+        <Link to={`/myposts/${currentUserId}`} className="btn">My posts</Link>
 
         <div className="profile__details">
           {/* Avatar and change button */}
@@ -172,10 +175,11 @@ const UserProfile = () => {
             )}
           </div>
 
-          <h1>{currentUser.name}</h1>
+          <h1>{currentUser?.name}</h1>
 
           {/* Profile update form */}
           <form className="form profile__form" onSubmit={updateUserDetails}>
+            {message && <p className="form__success-message">{message}</p>}
             {error && <p className="form__error-message">{error}</p>}
             <input
               type="text"

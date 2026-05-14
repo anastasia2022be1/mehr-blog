@@ -42,7 +42,7 @@ const Authors = () => {
     };
 
     getAuthors();
-  }, []);
+  }, [app_base_url]);
 
   /**
    * Filter and sort authors based on search input and sort order

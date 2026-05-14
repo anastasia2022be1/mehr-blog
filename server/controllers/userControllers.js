@@ -180,7 +180,7 @@ export const getUser = async (req, res, next) => {
     // Exclude password field
     const user = await User.findById(id).select("-password");
     if (!user) {
-      new HttpError("User not found", 404);
+      return next(new HttpError("User not found", 404));
     }
 
     res.status(200).json(user);
@@ -332,7 +332,7 @@ export const editUser = async (req, res, next) => {
       req.body;
 
     // Validate required fields
-    if (!name || !email || !currentPassword || !newPassword) {
+    if (!name || !email || !currentPassword) {
       return next(new HttpError("Please fill in all fields", 422));
     }
 
@@ -357,8 +357,14 @@ export const editUser = async (req, res, next) => {
     }
 
     // Check new password confirmation
-    if (newPassword !== newConfirmPassword) {
+    if (newPassword && newPassword !== newConfirmPassword) {
       return next(new HttpError("New passwords do not match", 422));
+    }
+
+    if (newPassword && newPassword.trim().length < 6) {
+      return next(
+        new HttpError("Password should be at least 6 characters", 422)
+      );
     }
 
     // Update user data

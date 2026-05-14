@@ -16,9 +16,6 @@ const AuthorPosts = () => {
   // Loading indicator while fetching data
   const [isLoading, setIsLoading] = useState(true);
 
-  // Holds author info (currently unused in UI, but fetched)
-  const [author, setAuthor] = useState(null);
-
   // Route parameter - user ID
   const { id } = useParams();
 
@@ -43,22 +40,8 @@ const AuthorPosts = () => {
       }
     };
 
-    /**
-     * Fetch author info (optional, may be used later)
-     */
-    const fetchAuthor = async () => {
-      try {
-        const res = await fetch(`${app_base_url}/users/${id}`);
-        const data = await res.json();
-        setAuthor(data);
-      } catch (err) {
-        console.error("Author fetch error:", err.message);
-      }
-    };
-
     fetchPosts();
-    fetchAuthor();
-  }, [id]);
+  }, [app_base_url, id]);
 
   // Show loader while data is being fetched
   if (isLoading) return <Loader />;

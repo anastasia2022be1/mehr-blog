@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { UserContext } from '../context/userContext.jsx';
+import { UserContext } from '../context/userContextCore.js';
 import Loader from '../components/Loader.jsx';
 import DeletePost from './DeletePost.jsx';
 
@@ -63,7 +63,7 @@ const Dashboard = () => {
     };
 
     fetchPosts();
-  }, [id, token]);
+  }, [app_base_url, id, token]);
 
   if (isLoading) {
     return <Loader />;

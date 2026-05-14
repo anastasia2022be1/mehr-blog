@@ -1,4 +1,5 @@
-import { createContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { UserContext } from "./userContextCore.js";
 
 /**
  * UserContext
@@ -6,7 +7,6 @@ import { createContext, useEffect, useState } from "react";
  * Provides global access to the current authenticated user.
  * Allows reading and updating user information from any component in the app.
  */
-export const UserContext = createContext();
 
 /**
  * UserProvider Component

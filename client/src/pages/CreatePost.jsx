@@ -1,7 +1,7 @@
 import { useState, useContext, useEffect } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { UserContext } from "../context/userContext.jsx";
+import { UserContext } from "../context/userContextCore.js";
 import { useNavigate } from "react-router-dom";
 
 /**

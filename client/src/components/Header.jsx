@@ -3,7 +3,7 @@ import Logo from "../images/logo.png";
 import { FaBars } from "react-icons/fa";
 import { AiOutlineClose } from "react-icons/ai";
 import { useState, useEffect, useContext } from "react";
-import { UserContext } from "../context/userContext.jsx";
+import { UserContext } from "../context/userContextCore.js";
 
 /**
  * Header component (Navigation Bar)

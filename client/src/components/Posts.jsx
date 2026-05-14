@@ -37,7 +37,7 @@ const Posts = () => {
     };
 
     fetchPosts();
-  }, []);
+  }, [app_base_url]);
 
   // Total number of pages
   const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);

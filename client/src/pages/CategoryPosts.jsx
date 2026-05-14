@@ -41,7 +41,7 @@ const CategoryPosts = () => {
     };
 
     fetchPosts();
-  }, [category]);
+  }, [app_base_url, category]);
 
   // Calculate pagination values
   const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);

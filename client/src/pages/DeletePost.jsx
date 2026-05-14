@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { UserContext } from '../context/userContext.jsx';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { UserContext } from '../context/userContextCore.js';
 import Loader from '../components/Loader.jsx';
 
 /**
@@ -65,6 +65,8 @@ const DeletePost = ({ postId }) => {
     } catch (error) {
       console.error('Error deleting post:', error.message);
       alert(`Error: ${error.message}`);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -73,7 +75,8 @@ const DeletePost = ({ postId }) => {
   }
 
   return (
-    <Link
+    <button
+      type="button"
       className="btn sm danger"
       onClick={(e) => {
         e.preventDefault();
@@ -81,7 +84,7 @@ const DeletePost = ({ postId }) => {
       }}
     >
       Delete
-    </Link>
+    </button>
   );
 };
 

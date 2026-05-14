@@ -3,7 +3,7 @@ import { useContext, useEffect, useState } from "react";
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useNavigate, useParams } from "react-router-dom";
-import { UserContext } from "../context/userContext.jsx";
+import { UserContext } from "../context/userContextCore.js";
 
 /**
  * EditPost Component
@@ -86,7 +86,7 @@ const EditPost = () => {
     };
 
     if (token) getPost();
-  }, [id, token]);
+  }, [app_base_url, id, token]);
 
   /**
    * Handle form submission and send PATCH request to update post

@@ -44,7 +44,7 @@ const PostAuthor = ({ authorID, createdAt }) => {
     };
 
     getAuthor();
-  }, [authorID]);
+  }, [app_base_url, authorID]);
 
   /**
    * Determine the avatar URL:

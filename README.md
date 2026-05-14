@@ -26,8 +26,8 @@ The Mehr Blog project is a full-stack application consisting of a frontend built
 3. Create a `.env` file in the root directory and provide the following environment variable:
 
    ```env
-    REACT_APP_ASSETS_URL=http://localhost:5000
-    REACT_APP_BASE_URL=http://localhost:5000/api
+    VITE_APP_ASSETS_URL=http://localhost:5000
+    VITE_APP_BASE_URL=http://localhost:5000/api
    ```
 
 4. Start the development server:

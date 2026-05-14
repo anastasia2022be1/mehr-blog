@@ -7,7 +7,7 @@
  */
 
 import { useContext, useEffect, useState } from "react";
-import { UserContext } from "../context/userContext.jsx";
+import { UserContext } from "../context/userContextCore.js";
 import PostAuthor from "../components/PostAuthor.jsx";
 import { Link, useParams } from "react-router-dom";
 import Loader from "../components/Loader.jsx";
